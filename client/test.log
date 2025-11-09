@@ -1,0 +1,4 @@
+{"ts":"2025-11-09T12:00:00Z","level":"INFO","msg":"boot","seq":1}
+{"ts":"2025-11-09T12:00:01Z","level":"WARN","msg":"i2c_nak addr=0x1a","seq":2}
+{"ts":"2025-11-09T12:00:02Z","level":"INFO","msg":"sensor ready","seq":3}
+
