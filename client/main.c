@@ -35,6 +35,7 @@ int main(int argc, char **argv) {
 
     char batch[8192] = {0};
 
+    // TODO use uint32_t or uint16_t based on microcontroller architecture
     int count = 0;
     char line[256];
 
