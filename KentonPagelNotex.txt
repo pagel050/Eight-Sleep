@@ -1,0 +1,9 @@
+I chose C and Go instead of C++ and Node.js + Typescript or Python or C#
+because of professional experience is mostly in C and Go.
+
+I compiled a program (exe) for both C client and Go backend.
+
+I did use AI, chatGPT for help in setting up and debugging, but most editing
+was done in VIM.
+
+
