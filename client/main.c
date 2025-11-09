@@ -20,6 +20,9 @@ int main(int argc, char **argv) {
                 argv[0]);
         return 1;
     }
+    // Upon startup, if we don't have any files to store and forward continue on
+    // If we do, add them to our list to send.
+    //
     const char *device_id = argv[1];
     const char *shared_secret = argv[2];
     const char *logfile = argv[3];
@@ -85,6 +88,13 @@ int main(int argc, char **argv) {
         curl_easy_setopt(curl, CURLOPT_POSTFIELDS, batch);
         curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
 
+        // TODO Before sending, verify we have a connection, cellular, wifi, etc
+        //      and if we don't, save to a filesystem, rotating so we dont overflow
+        //      our internal storage. Upon reconnect, batch send all old data,
+        //      "store and forward mode". 
+        // TODO If it fails, add an exponential backoff and retry, fibonacci
+        //      up to 1 hour: 1,2, 3, 5, 8, 13, 21, 34, 55, 60 minutes
+        //
         CURLcode res = curl_easy_perform(curl);
         if (res != CURLE_OK)
             fprintf(stderr, "curl error: %s\n", curl_easy_strerror(res));
