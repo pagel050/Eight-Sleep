@@ -1,0 +1,135 @@
+Take Home Exercise: Firmware
+Engineer
+Context
+At Eight Sleep we process 10TB+ of sensor and telemetry data daily. The path from our
+embedded Linux device to the backend is mission-critical for reliability and observability. In this
+exercise, design and implement a minimal device→backend log channel and explain your
+decisions.
+Preferred Tech Stack
+●
+●
+Client (“device/firmware”): C++ or Rust
+Backend (“service”): Node.js + TypeScript preferred (Python or C# acceptable).
+What to Build
+Two small apps that run locally (no cloud required):
+1. Client app
+○
+Reads a local log file
+■ any format: syslog/journald/ndjson/custom
+■ Preferred: journald logs if linux is available
+○
+Sends log records to the backend over HTTP(S) or a streaming protocol of your
+choice.
+○
+Handles basic reliability: batching, retry with backoff, and graceful shutdown.
+○
+Security: examples:
+■ mTLS (self-signed is fine)
+■ Signed requests (HMAC over body + timestamp to prevent replay)
+2. Backend service (Node+TS preferred)
+○
+Receives logs and validates auth.
+○
+Parses payload and returns 2xx on success.
+○
+Provides:
+"
+"
+○
+■ GET /devices/:id/latest-upload → { lastUploadIso:
+...
+, status: "ok|degraded|unknown" }
+■ GET /devices/:id/health → lightweight summary (last upload, error
+count, last error message).
+Optional persistence (see Stretch Goals); stdout logging is ok for baseline.
+Required Features
+●
+●
+●
+●
+Log ingestion: client → backend with simple batching (e.g., N records or max bytes or
+max interval).
+Security: pick one mechanism and implement it end-to-end.
+Health & introspection: client tracks last successful upload time; backend exposes it
+via API.
+Reliab: retries with backoff; idempotency key or dedupe strategy (header/hash) to avoid
+dupes on retry; basic input validation.
+Stretch Goals (optional)
+●
+●
+●
+●
+●
+●
+●
+Persistence on backend: write to SQLite with simple rotation.
+Metrics upload: In addition to logs, structured metrics can be very valuable for
+observability and alerting.
+Compression: gzip/zstd on the wire; show size vs throughput trade-off.
+Performance profiling: measure client upload throughput and CPU/memory; include a
+short table or chart.
+Backpressure: server can return 429/503; client adapts (jittered backoff).
+Resume from checkpoint: client remembers last sent byte/line across restarts.
+Exactly-once or at-least-once semantics: explain and (optionally) implement.
+Suggested Interfaces (you may adapt)
+Wire format (example)
+●
+HTTP POST /devices/:id/ingest
+○
+Body: newline-delimited JSON (NDJSON) or JSON array.
+{"ts":"2025-09-10T10:00:01Z"
+{"ts":"2025-09-10T10:00:02Z"
+addr=0x1a"
+,
+"seq":2}
+"level":"INFO"
+,
+,
+"level":"WARN"
+,
+,
+"msg":"boot"
+,
+"msg":"i2c_nak
+●
+Responses
+○
+200 Accepted with {accepted: N, duplicate: M}
+Minimal APIs (backend)
+●
+●
+●
+POST /devices/:id/ingest
+GET /devices/:id/latest-upload
+GET /devices/:id/health
+"seq":1}
+Constraints & Timebox
+●
+●
+●
+Target 2-6 hours. Leave TODOs where appropriate; focus on core functionality first.
+Runs locally (localhost; self-signed certs OK).
+You may use AI tools; please note what tools were used and for what. Include any
+tooling artifacts (Claude.md)
+Deliverables
+●
+●
+●
+●
+Source code: for client and backend.
+README.md: how to run, curl examples.
+DESIGN.md (1–2 pages):
+○
+Assumptions.
+○
+Protocol choice.
+○
+Security choice.
+○
+Reliability: retry, dedupe/idempotency, backpressure handling.
+○
+If you skipped stretch goals: how you would add them and expected trade-offs.
+○
+“What I’d do next with more time.
+”
+(If attempted) quick perf note: method, dataset size, observed throughput.
